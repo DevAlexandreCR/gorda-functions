@@ -6,4 +6,16 @@ export type Metadata = {
     trip_fee: number | undefined
     trip_distance: number
     trip_multiplier: number | undefined
+    route_quality?: {
+        spikes?: number
+        spike_excess_m?: number
+        client?: {
+            counted: number
+            mock: number
+            accuracy: number
+            stale: number
+            speed: number
+            spike: number
+        }
+    }
 }
