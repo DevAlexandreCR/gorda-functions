@@ -24,6 +24,9 @@ In GitHub, create the `production` environment and restrict it to the
 | `FUNCTIONS_ENV_PRODUCTION` | Multiline contents of the production `.env`, following `.env.example` |
 
 Keep server-to-server credentials consistent with the API when rotating them.
+Deploy the API staff authorization endpoint before enabling the protected
+Firebase Auth account-management routes. The Admin client sends its signed-in
+user's Firebase ID token, and the API checks which account that user can manage.
 To rotate the Google Cloud key, replace the environment secret in Functions
 and Admin if shared. Verify the next runs and revoke the old key. The workflow
 deletes the runner copies of the dotenv and JSON key after deployment.

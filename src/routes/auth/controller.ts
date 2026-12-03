@@ -1,4 +1,4 @@
-import {Request, Response, Router} from 'express'
+import {Request, RequestHandler, Response, Router} from 'express'
 import {logger} from 'firebase-functions'
 import {validationResult} from 'express-validator'
 import FBAuth from '../../services/firebase/FBAuth'
@@ -6,9 +6,32 @@ import {UserType} from '../../types/UserType'
 import {createValidator} from '../validators/users/CreateValidator'
 import {enableValidator} from '../validators/users/EnableValidator'
 import {updateEmailValidator, updatePasswordValidator} from '../validators/users/UpdateEmailValidator'
+import {checkAccountManagementAccess} from '../../services/masterDataApi'
 
 // eslint-disable-next-line new-cap
 const controller = Router()
+
+const requireAccountManagementAccess: RequestHandler = async (req, res, next) => {
+	const authorization = req.get('authorization')
+	if (!authorization?.match(/^Bearer \S+$/i)) return res.sendStatus(401)
+
+	const creating = req.path.replace(/\/+$/, '') === '/create-user'
+	const uid = creating ? undefined : req.body?.uid
+	if (!creating && (typeof uid !== 'string' || !uid || uid.length > 128)) return res.sendStatus(400)
+
+	try {
+		const response = await checkAccountManagementAccess(authorization, req.get('x-client-version') ?? '', uid)
+		if (response.status === 204) return next()
+		if (response.status === 426) return res.status(426).json(await response.json())
+		if (response.status === 401 || response.status === 403) return res.sendStatus(response.status)
+		return res.sendStatus(503)
+	} catch {
+		logger.error('Could not verify account management access')
+		return res.sendStatus(503)
+	}
+}
+
+controller.use(requireAccountManagementAccess)
 
 controller.post('/create-user', createValidator, async (req: Request, res: Response) => {
 	logger.info(`create user ${req.body.toString()}`, {structuredData: true})
