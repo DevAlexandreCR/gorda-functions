@@ -44,7 +44,9 @@ controller.post('/create-user', createValidator, async (req: Request, res: Respo
 		})
 	}
 
-	await FBAuth.createUser(req.body as UserType).then((user) => {
+	const {email, emailVerified, displayName, phoneNumber, password, disabled} = req.body as UserType
+	const account = {email, emailVerified, displayName, phoneNumber, password, disabled}
+	await FBAuth.createUser(account).then((user) => {
 		return res.status(200).json({
 			status: 'OK',
 			data: user.toJSON(),

@@ -1,6 +1,7 @@
 import {Server} from 'http'
 import {AddressInfo} from 'net'
 import express from 'express'
+import {UserRecord} from 'firebase-admin/auth'
 import {authRouter} from './controller'
 import FBAuth from '../../services/firebase/FBAuth'
 import {checkAccountManagementAccess} from '../../services/masterDataApi'
@@ -53,5 +54,25 @@ describe('Firebase account management access', () => {
 		expect((await update('Bearer test-token')).status).toBe(403)
 		expect(checkAccountManagementAccess).toHaveBeenCalledWith('Bearer test-token', '2.2.2', 'test-target-id')
 		expect(FBAuth.updatePassword).not.toHaveBeenCalled()
+	})
+
+	it('lets Firebase assign the identity of a newly created account', async () => {
+		jest.mocked(checkAccountManagementAccess).mockResolvedValue(new Response(null, {status: 204}))
+		jest.mocked(FBAuth.createUser).mockResolvedValue({toJSON: () => ({uid: 'firebase-id'})} as UserRecord)
+		const account = {
+			email: 'driver@example.test',
+			emailVerified: true,
+			displayName: 'Test Driver',
+			phoneNumber: '+12025550147',
+			password: 'fake-password',
+			disabled: false,
+		}
+		const response = await fetch(`${origin}/auth/create-user/`, {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer test-token'},
+			body: JSON.stringify({...account, uid: 'client-supplied-id'}),
+		})
+		expect(response.status).toBe(200)
+		expect(FBAuth.createUser).toHaveBeenCalledWith(account)
 	})
 })
