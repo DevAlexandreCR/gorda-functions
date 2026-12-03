@@ -40,6 +40,8 @@ This project acts as the backend service for the Gorda application. It provides 
 
 ## Deployment to Production
 
+See the [GitHub Actions deployment runbook](docs/CD_GITHUB_ACTIONS.md) for Node.js 22, production secrets and rollback.
+
 Make sure the Firebase CLI is authenticated with your project and run:
 
 ```bash

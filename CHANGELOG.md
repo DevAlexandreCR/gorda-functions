@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Verify staff access through the API before creating, enabling, or updating Firebase Auth accounts.
+- Add GitHub Actions CI and Cloud Functions deployment by SHA, and upgrade the first-generation runtime to Node.js 22.
 - Add optional `route_quality` field to the `Metadata` type, matching the API's server-measured route-spike data now carried on service metadata.
 
 ## [2.0.5(2026-08-01)](https://github.com/DevAlexandreCR/gorda-functions/compare/2.0.5...2.0.4)

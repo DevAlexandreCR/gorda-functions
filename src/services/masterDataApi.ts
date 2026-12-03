@@ -105,3 +105,25 @@ export async function internalApiGet<T = JsonObject>(path: string): Promise<Mast
 
 	return response.json() as Promise<MasterDataEnvelope<T>>
 }
+
+/**
+ * Enforces the API's staff policy before changing a Firebase Auth account.
+ */
+export async function checkAccountManagementAccess(
+	authorization: string,
+	version: string,
+	uid?: string
+): Promise<Response> {
+	return fetch(`${internalApiBaseUrl}/users/account-management-access`, {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+			'Authorization': authorization,
+			'X-Client-Platform': 'admin',
+			'X-Client-Version': version,
+		},
+		body: JSON.stringify({uid}),
+		redirect: 'error',
+		signal: AbortSignal.timeout(5000),
+	})
+}
