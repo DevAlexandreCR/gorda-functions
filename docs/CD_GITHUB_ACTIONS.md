@@ -10,7 +10,9 @@ predeploy hooks defined in `firebase.json` before deploying.
 Create the `gorda-cd` service account in Google Cloud project `gorda-driver`.
 Grant `roles/cloudfunctions.developer` and
 `roles/serviceusage.serviceUsageConsumer` on the project. Grant
-`roles/iam.serviceAccountUser` on the Functions runtime service account.
+`roles/firebasedatabase.viewer` so Firebase can look up the Realtime Database
+instance used by triggers. Grant `roles/iam.serviceAccountUser` on the Functions
+runtime service account `gorda-driver@appspot.gserviceaccount.com`.
 If this account is shared with the Admin workflow, it also needs
 `roles/firebasehosting.admin` for Hosting. Verify the principal and resource
 named in any first-deploy permissions error before adding an IAM binding.
